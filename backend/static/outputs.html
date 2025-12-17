@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processed Outputs - Video Processing System</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .outputs-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .outputs-header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--success), #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--dark-light);
+            border: 2px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: var(--secondary);
+        }
+
+        .outputs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .output-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.5s ease;
+            transition: all 0.3s ease;
+        }
+
+        .output-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.3);
+        }
+
+        .output-preview {
+            width: 100%;
+            height: 200px;
+            background: var(--dark-light);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .output-preview::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.1));
+        }
+
+        .output-info {
+            margin-bottom: 1.5rem;
+        }
+
+        .output-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .output-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .meta-value {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .download-action {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .download-action button {
+            flex: 1;
+        }
+
+        .view-btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+
+        .back-link:hover {
+            border-color: var(--primary);
+            transform: translateX(-5px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-animation"></div>
+
+    <div class="container">
+        <a href="/" class="back-link">
+            ← Back to Upload
+        </a>
+
+        <div class="outputs-header">
+            <h1>📥 Processed Outputs</h1>
+            <p class="subtitle">Download your converted videos</p>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">All Outputs</button>
+            <button class="filter-btn" data-filter="mp4">MP4</button>
+            <button class="filter-btn" data-filter="webm">WebM</button>
+            <button class="filter-btn" data-filter="720p">720p</button>
+            <button class="filter-btn" data-filter="1080p">1080p</button>
+        </div>
+
+        <div class="outputs-grid" id="outputsGrid">
+            <div class="empty-state">
+                <div class="empty-icon">📂</div>
+                <p>No completed outputs yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let allOutputs = [];
+        let currentFilter = 'all';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadOutputs();
+            initializeFilters();
+            startPolling();
+        });
+
+        // Load completed outputs
+        async function loadOutputs() {
+            try {
+                const response = await fetch(`${API_BASE}/tasks`);
+                const tasks = await response.json();
+
+                // Filter only completed tasks
+                allOutputs = tasks.filter(task => task.state === 'COMPLETED');
+
+                renderOutputs();
+            } catch (error) {
+                console.error('Failed to load outputs:', error);
+            }
+        }
+
+        // Render outputs based on filter
+        function renderOutputs() {
+            const grid = document.getElementById('outputsGrid');
+
+            let filtered = allOutputs;
+
+            if (currentFilter !== 'all') {
+                filtered = allOutputs.filter(output =>
+                    output.output_format.toLowerCase() === currentFilter ||
+                    output.resolution.toLowerCase() === currentFilter
+                );
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📂</div>
+                        <p>No completed outputs yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(output => createOutputCard(output)).join('');
+        }
+
+        function createOutputCard(output) {
+            const formatIcon = output.output_format.toLowerCase() === 'mp4' ? '🎬' : '🌐';
+            const completedDate = new Date(output.completed_at).toLocaleString();
+
+            return `
+                <div class="output-card">
+                    <div class="output-preview">
+                        ${formatIcon}
+                    </div>
+                    
+                    <div class="output-info">
+                        <div class="output-title">
+                            Video Output ${output.id.substring(0, 8)}
+                        </div>
+                        
+                        <div class="output-meta">
+                            <div class="meta-item">
+                                <div class="meta-label">Format</div>
+                                <div class="meta-value">${output.output_format.toUpperCase()}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Resolution</div>
+                                <div class="meta-value">${output.resolution}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Completed</div>
+                                <div class="meta-value">${completedDate}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Task ID</div>
+                                <div class="meta-value">${output.id.substring(0, 8)}...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="download-action">
+                        <button class="download-btn" onclick="downloadOutput('${output.id}')">
+                            📥 Download
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Filter functionality
+        function initializeFilters() {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.filter;
+                    renderOutputs();
+                });
+            });
+        }
+
+        // Download output
+        function downloadOutput(taskId) {
+            window.location.href = `${API_BASE}/download/${taskId}`;
+        }
+
+        // Polling for updates
+        function startPolling() {
+            setInterval(() => {
+                loadOutputs();
+            }, 5000); // Poll every 5 seconds
+        }
+    </script>
+</body>
+
+</html>

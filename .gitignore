@@ -1,0 +1,15 @@
+# FFmpeg binaries
+backend/ffmpeg/*.exe
+
+# Uploaded / generated videos
+backend/uploads/
+backend/outputs/
+
+# Large media files
+*.mp4
+*.mov
+*.webm
+
+# OS / misc
+.DS_Store
+Thumbs.db

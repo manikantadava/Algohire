@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Async Video Processing System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="background-animation"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🎬</div>
+                <h1>Video Processing Studio</h1>
+            </div>
+            <div class="header-actions">
+                <a href="/outputs.html" class="outputs-link" target="_blank">
+                    📥 View Outputs
+                </a>
+                <div class="stats-bar" id="statsBar">
+                    <div class="stat-item">
+                        <span class="stat-label">Total Videos</span>
+                        <span class="stat-value" id="totalVideos">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Processing</span>
+                        <span class="stat-value processing" id="processing">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Completed</span>
+                        <span class="stat-value completed" id="completed">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Upload Section -->
+        <section class="upload-section">
+            <div class="upload-card">
+                <h2>Upload Your Video</h2>
+                <p class="subtitle">Transform your videos into multiple formats and resolutions</p>
+
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <p class="upload-text">Drag & drop your video here</p>
+                    <p class="upload-subtext">or click to browse</p>
+                    <input type="file" id="videoInput" accept="video/*" hidden>
+                    <button class="browse-btn" onclick="document.getElementById('videoInput').click()">
+                        Browse Files
+                    </button>
+                </div>
+
+                <div class="file-info" id="fileInfo" style="display: none;">
+                    <div class="file-details">
+                        <span class="file-name" id="fileName"></span>
+                        <span class="file-size" id="fileSize"></span>
+                    </div>
+                    <button class="remove-btn" onclick="removeFile()">✕</button>
+                </div>
+
+                <div class="user-input">
+                    <label for="username">Your Name (Optional)</label>
+                    <input type="text" id="username" placeholder="Enter your name">
+                </div>
+
+                <div class="variants-section">
+                    <h3>Select Output Variants</h3>
+                    <div class="variants-grid">
+                        <div class="variant-card" data-format="mp4" data-resolution="360p">
+                            <div class="variant-icon">📱</div>
+                            <div class="variant-name">MP4 360p</div>
+                            <div class="variant-desc">Mobile friendly</div>
+                        </div>
+                        <div class="variant-card" data-format="mp4" data-resolution="720p">
+                            <div class="variant-icon">💻</div>
+                            <div class="variant-name">MP4 720p</div>
+                            <div class="variant-desc">HD quality</div>
+                        </div>
+                        <div class="variant-card" data-format="mp4" data-resolution="1080p">
+                            <div class="variant-icon">🖥️</div>
+                            <div class="variant-name">MP4 1080p</div>
+                            <div class="variant-desc">Full HD</div>
+                        </div>
+                        <div class="variant-card" data-format="webm" data-resolution="720p">
+                            <div class="variant-icon">🌐</div>
+                            <div class="variant-name">WebM 720p</div>
+                            <div class="variant-desc">Web optimized</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="upload-btn" id="uploadBtn" disabled>
+                    <span class="btn-text">Start Processing</span>
+                    <span class="btn-icon">🚀</span>
+                </button>
+
+                <div class="progress-bar" id="progressBar" style="display: none;">
+                    <div class="progress-fill" id="progressFill"></div>
+                    <span class="progress-text" id="progressText">Uploading...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tasks Section -->
+        <section class="tasks-section">
+            <h2>Processing Tasks</h2>
+            <div class="tasks-container" id="tasksContainer">
+                <div class="empty-state">
+                    <div class="empty-icon">📂</div>
+                    <p>No tasks yet. Upload a video to get started!</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
